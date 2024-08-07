@@ -1,16 +1,8 @@
-export function licentieNiveauToString(niveau: number): string {
-    const licentie = licentieNiveauMap.get(niveau)
+export function licentieNiveauToString(niveau: number, licentieNiveauMap: [string, number][]): string {
+    const licentie = licentieNiveauMap.find(niveauEntry => niveauEntry[1] == niveau)
     if (licentie) {
-        return licentie
+        return licentie[0]
     } else {
         return "UNKNOWN"
     }
 }
-
-const licentieNiveauMap = new Map([
-    [0, "Geen"],
-    [1, "S-V6"],
-    [2, "S-V4"],
-    [3, "S-R2"],
-    [4, "S-R1"],
-])

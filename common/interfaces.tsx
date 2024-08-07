@@ -21,6 +21,7 @@ export interface GameEntry {
 export interface Team {
     naam: string,
     coach ?: string,
+    niveau ?: string,
     officials: Official[]
 }
 

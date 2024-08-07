@@ -8,8 +8,10 @@ export class Organization {
     organizationFile: string
     private teams: Team[]
     static licentieNiveau = {
-        "S-R1": 4,
-        "S-R2": 3,
+        "S-N2": 6,
+        "S-R1": 5,
+        "S-R2": 4,
+        "S-R2.2": 3,
         "S-V4": 2,
         "S-V6": 1
     }

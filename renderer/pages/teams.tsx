@@ -2,7 +2,7 @@ import Head from "next/head"
 import React from "react"
 import NavBar from "../components/NavBar"
 import { Official, Team } from "../../common/interfaces";
-import { REQUEST_OFFICIALS, REQUEST_OFFICIALS_OPEN, REQUEST_OFFICIALS_SAVE, REQUEST_OFFICIALS_UPDATE, RESPONSE_OFFICIALS, RESPONSE_OFFICIALS_SAVE } from "../../common/events";
+import { REQUEST_OFFICIAL_LEVELS, REQUEST_OFFICIALS, REQUEST_OFFICIALS_OPEN, REQUEST_OFFICIALS_SAVE, REQUEST_OFFICIALS_UPDATE, RESPONSE_OFFICIAL_LEVELS, RESPONSE_OFFICIALS, RESPONSE_OFFICIALS_SAVE } from "../../common/events";
 import styled from "styled-components";
 import { licentieNiveauToString } from "../util/util";
 import { Button } from "../components/button";
@@ -41,7 +41,7 @@ const OfficialAttribute = styled.div`
     width: 25vw;
 `
 
-const CoachDiv = styled.div`
+const TeamAttributeDiv = styled.div`
     min-width: 4vw;
     margin-left: 1vw;
 `
@@ -50,6 +50,7 @@ export default function TeamsPage() {
 
     const [teams, setTeams] = React.useState<Team[]>([]);
     const [teamNames, setTeamNames] = React.useState<string[]>([]);
+    const [licentieNiveauMap, setLicentieNiveauMap] = React.useState<[string, number][]>([])
     const [nieuwTeam, setNieuwTeam] = React.useState<string>("");
     const [nieuweScheidsrechter, setNieuweScheidsrechter] = React.useState<{ naam?: string, team?: string, niveau?: number }>(undefined)
 
@@ -57,11 +58,16 @@ export default function TeamsPage() {
         window.ipc.on(RESPONSE_OFFICIALS, (teams: Team[]) => {
             setTeams(teams.sort((a, b) => a.naam.localeCompare(b.naam)))
             setTeamNames(teams.map((team) => team.naam))
+            window.ipc.send(REQUEST_OFFICIAL_LEVELS, undefined)
         })
         window.ipc.on(RESPONSE_OFFICIALS_SAVE, (success: boolean) => {
             alert("Officials saved successfully!")
         })
+        window.ipc.on(RESPONSE_OFFICIAL_LEVELS, (licentieNiveauMap: [string, number][]) => {
+            setLicentieNiveauMap(licentieNiveauMap)
+        })
         window.ipc.send(REQUEST_OFFICIALS, undefined)
+        window.ipc.send(REQUEST_OFFICIAL_LEVELS, undefined)
     }, [nieuweScheidsrechter])
 
     const slaNieuwTeamOp = () => {
@@ -177,6 +183,11 @@ export default function TeamsPage() {
         window.ipc.send(REQUEST_OFFICIALS_UPDATE, teams)
     }
 
+    const wisselTeamLevel = (team: Team, nieuwNiveau: string) => {
+        team.niveau = nieuwNiveau
+        window.ipc.send(REQUEST_OFFICIALS_UPDATE, teams)
+    }
+
     const getTeamDropdown = (team: Team, official: Official) => {
         return (
             <select
@@ -194,6 +205,23 @@ export default function TeamsPage() {
         )
     }
 
+    const getTeamLevelDropdown = (team: Team) => {
+        return (
+            <select
+                value={team.niveau ?? "Geen"}
+                onChange={(nieuwNiveau) => wisselTeamLevel(team, nieuwNiveau.target.value)}
+            >
+                {
+                    licentieNiveauMap.map(niveauEntry => {
+                        return (
+                            <option key={niveauEntry[1]} value={niveauEntry[0]}>{niveauEntry[0]}</option>
+                        )
+                    })
+                }
+            </select>
+        )
+    }
+
     const renderOfficial = (team: Team, official: Official) => {
         return (
             <OfficialWrapper>
@@ -201,7 +229,7 @@ export default function TeamsPage() {
                     {official.relatiecode}
                 </OfficialAttribute>
                 <OfficialAttribute>
-                    {licentieNiveauToString(official.licentieNiveau)}
+                    {licentieNiveauToString(official.licentieNiveau, licentieNiveauMap)}
                 </OfficialAttribute>
                 <OfficialAttribute>
                     {official.naam}
@@ -230,14 +258,17 @@ export default function TeamsPage() {
         return (
             <TeamWrapper>
                 <TeamHeader>
-                    {team.naam} - <CoachDiv
+                    {team.naam} - 
+                    <TeamAttributeDiv
                         contentEditable
                         suppressContentEditableWarning={true}
                         onInput={(event) => changeCoach(team, event.currentTarget.textContent)}
-                        onKeyUp={updateCoach}
-                    >
+                        onKeyUp={updateCoach}>
                         {team.coach ?? "Geen"}
-                    </CoachDiv>
+                    </TeamAttributeDiv> - 
+                    <TeamAttributeDiv>
+                        { getTeamLevelDropdown(team) }
+                    </TeamAttributeDiv>
                 </TeamHeader>
                 {
                     team.officials
