@@ -1,8 +1,9 @@
 import { PlannedMatch, Team } from "../../common/interfaces";
 import XLSX from 'xlsx'
+import { Organization } from "../organization/organization";
 
 export function exportToExcel(file: string, wedstrijden: PlannedMatch[], teams: Team[]) {
-    const header = ["", "Thuiswedstrijdenoverzicht Servia 2e helft seizoen 2023-2024"]
+    const header = ["", "Thuiswedstrijdenoverzicht Servia 1e helft seizoen 2025-2026"]
     const subTitle = ["", "Versie n, uitgebracht op xx-xx-xxxx"]
     const entryHeader = ["", "Datum", "Tijd", "Veld", "Team thuis", "Team uit", "Coach", "Eerste scheidsrechter", "Teller"]
     const groupedByDate = wedstrijden.reduce((map, match) => {
@@ -22,6 +23,8 @@ export function exportToExcel(file: string, wedstrijden: PlannedMatch[], teams: 
             entryHeader //Column header
         ]
         matches.forEach((indeling: PlannedMatch) => {
+            const associatedTeam = teams.find((team) => team.naam === indeling.wedstrijd.thuisTeam)
+            let scheidsRechter = "INVULLEN"
             newData.push(
                 [
                     "",
@@ -31,8 +34,8 @@ export function exportToExcel(file: string, wedstrijden: PlannedMatch[], teams: 
                     indeling.wedstrijd.thuisTeam,
                     indeling.wedstrijd.uitTeam,
                     teams.find((team) => team.naam === indeling.wedstrijd.thuisTeam)?.coach ?? "Geen",
-                    indeling.scheidsrechter.team,
-                    indeling.teller.team
+                    scheidsRechter,
+                    indeling.teller
                 ]
             )
         })

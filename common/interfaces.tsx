@@ -34,6 +34,6 @@ export interface Official {
 
 export interface PlannedMatch {
     wedstrijd: GameEntry,
-    teller: Official,
+    teller: string,
     scheidsrechter: Official
 }
